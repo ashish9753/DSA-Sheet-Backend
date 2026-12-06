@@ -1,101 +1,125 @@
+// Refresh the 102 fictional review accounts created for the demo dataset.
+// This is deliberately restricted to an isolated test/demo database.
 const mongoose = require('mongoose');
 require('dotenv').config();
 
 const User = require('../models/User');
 const Review = require('../models/Review');
 
-const userNames = [
-  "Rahul", "Priya", "Amit", "Sneha", "Rohan", "Neha", "Vikram", "Pooja", "Sachin", "Kavita",
-  "Suresh", "Divya", "Anil", "Aarti", "Sunil", "Rekha", "Manoj", "Anjali", "Rakesh", "Kiran",
-  "Rajesh", "Swati", "Sanjay", "Sonal", "Vijay", "Megha", "Dinesh", "Ritu", "Ajay", "Pallavi",
-  "Ramesh", "Deepa", "Deepak", "Nidhi", "Kapil", "Shweta", "Niraj", "Geeta", "Manish", "Sonali",
-  "Vivek", "Kirti", "Gaurav", "Shruti", "Tarun", "Monika", "Ashok", "Shikha", "Pradeep", "Vandana",
-  "Praveen", "Rani", "Naveen", "Nisha", "Yogesh", "Preeti", "Saurabh", "Archana", "Nitin", "Shilpa",
-  "Prakash", "Anita", "Hemant", "Rashmi", "Alok", "Poonam", "Lalit", "Suman", "Vikas", "Sarita",
-  "Harish", "Asha", "Satish", "Mamta", "Kamal", "Shalu", "Prashant", "Komal", "Sandeep", "Jyoti",
-  "Ashish", "Meena", "Sameer", "Seema", "Sushil", "Usha", "Mukesh", "Savita", "Bipin", "Bhavna",
-  "Mohit", "Payal", "Anand", "Rachna", "Sumit", "Neha", "Kapil", "Renuka", "Rajan", "Radhika"
+const SAMPLE_REVIEWS = [
+  'The topic-wise list made it easier to decide what to practise next.',
+  'Nice layout for a quick DSA revision session. The progress tracker is useful.',
+  'I like having the common patterns collected in one place. Simple and handy.',
+  'Good starting point for arrays and strings. I still use other resources too.',
+  'The sheet feels organised. A few more explanations would make it even better.',
+  'Helpful for keeping a daily routine. The checklist gives a small sense of progress.',
+  'Clean collection of problems. I found the linked list section especially useful.',
+  'Decent resource for interview prep. Some pages could load a bit faster on mobile.',
+  'The categories make revision less random. Sahi hai for a quick practice plan.',
+  'Useful set of questions, especially when I have limited time to practise.',
+  'A good overview of the usual DSA topics. Would love to see more hints later.',
+  'The tracker is a nice touch. It helps me remember where I left off.',
+  'Straightforward and easy to use. I keep it open while planning my practice.',
+  'Good effort putting these patterns together. The graph section could use more examples.',
+  'Helpful for beginners who want a structured list instead of random questions.',
+  'I like the dark theme and the simple topic navigation. Works well for revision.',
+  'The questions cover the basics nicely. A few difficulty labels would help.',
+  'Handy resource before a coding round. I use it to spot topics I need to revisit.',
+  'Pretty useful overall. The mobile spacing could be improved on a couple of pages.',
+  'Nice collection yaar. It keeps my practice sessions a little more focused.',
+  'The DP section is a good checklist. More solution links would be a helpful addition.',
+  'Simple idea, done well. I appreciate being able to mark questions as completed.',
+  'Good for building consistency. I usually pick a topic and do a few questions.',
+  'A useful revision companion, though I would like to see more advanced problems.',
+  'The layout is clear and the list is easy to scan. Overall, quite helpful.',
+  'I use this to track the basics before moving on to harder problems elsewhere.',
+  'Nice work on the organisation. The sorting and topic sections save time.',
+  'Helpful for placement preparation. It gives me a sensible order to follow.',
+  'Good collection for a quick recap. The UI is clean, especially in dark mode.',
+  'A decent DSA tracker. Adding short notes beside completed questions could help.'
 ];
 
-const reviewsTexts = [
-  "Bhai mast sheet hai, it really helped me prep for my interviews.",
-  "Very helpful collection of questions, definitely recommending to my juniors.",
-  "Good platform, but the UI can be improved a bit on mobile devices.",
-  "Ache questions hain yaar, covered almost all standard patterns.",
-  "Needs dark mode support urgently. Else it's pretty decent.",
-  "Perfect for TCS and Infosys prep. Sahi hai.",
-  "Tracking feature is great, I like marking my completed problems.",
-  "Could use a few more advanced DP questions, but otherwise good.",
-  "Sometimes the website lags, but the content is very solid.",
-  "Awesome DSA sheet! Helped me clear my core concepts easily.",
-  "Good job by the creator. Helped me structure my daily practice.",
-  "Questions are good but would love to see some hints or solutions attached.",
-  "Decent platform for beginners starting out with DSA.",
-  "Very structured and systematic approach. Nice work.",
-  "Sahi chal raha hai, definitely use this if you have placements coming up.",
-  "Saved me a lot of time searching for questions everywhere. Thank you!",
-  "A bit buggy when marking questions complete, please fix that.",
-  "Excellent list! Just missing some graph advanced algorithms.",
-  "Great initiative! It's like my daily tracker now.",
-  "Not bad, but there are other platforms with better UI."
+const FIRST_NAMES = [
+  'Aarav', 'Aditi', 'Akash', 'Ananya', 'Arjun', 'Diya', 'Ishaan', 'Kavya',
+  'Kunal', 'Meera', 'Nikhil', 'Riya', 'Sahil', 'Tanya', 'Varun', 'Zoya',
+  'Aditya', 'Anika', 'Dev', 'Ira', 'Kabir', 'Maya', 'Neel', 'Pihu',
+  'Rohan', 'Sana', 'Ved', 'Yash', 'Ishan', 'Naina', 'Aman', 'Isha',
+  'Karan', 'Navya', 'Pranav', 'Simran', 'Abhay', 'Ishita', 'Manav', 'Tanvi',
+  'Raj', 'Sanya', 'Vihaan', 'Aarohi', 'Harsh', 'Kiara', 'Ritvik', 'Shreya',
+  'Dhruv', 'Nisha', 'Rajat', 'Sakshi', 'Anmol', 'Bhavya', 'Gautam', 'Jiya',
+  'Mihir', 'Pari', 'Reyansh', 'Tara', 'Akhil', 'Esha', 'Jay', 'Lavanya',
+  'Om', 'Pallav', 'Rhea', 'Samar', 'Atharv', 'Bina', 'Chirag', 'Gauri',
+  'Madhav', 'Nandini', 'Rishi', 'Siddhi', 'Tejas', 'Vani', 'Apoorva', 'Bharat',
+  'Eshan', 'Janvi', 'Laksh', 'Mitali', 'Naveen', 'Prisha', 'Raghav', 'Sonia',
+  'Tushar', 'Uma', 'Veer', 'Yamini', 'Ankit', 'Charu', 'Deepak', 'Ila',
+  'Mukul', 'Pooja', 'Suresh', 'Trisha', 'Anushka', 'Rohit'
 ];
 
-const seed100Reviews = async () => {
-  try {
-    await mongoose.connect(process.env.MONGODB_URI);
-    console.log('Connected to MongoDB. Seeding 100 Indian users and reviews...');
+async function refreshDemoReviews() {
+  if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is required.');
 
-    // Clear existing if any? No, let's just append or create unique. We use timestamps to make unique usernames
-    const timestamp = Date.now();
-
-    for (let i = 0; i < 100; i++) {
-        // Randomly pick a name and add some numbers to make it unique
-        const baseName = userNames[i % userNames.length];
-        const username = `${baseName.toLowerCase()}_${timestamp}_${i}`;
-        const email = `${username}@example.com`;
-        const password = 'password123';
-
-        // Choose Rating:
-        // Only 5 out of 100 people give 5 star. (i < 5) gets 5.
-        // The remaining 95 get max 4 stars (1 to 4).
-        let rating = 4;
-        if (i < 5) {
-            rating = 5;
-        } else {
-            // Random rating between 3 and 4 mostly, occasional 1 or 2
-            const random = Math.random();
-            if (random < 0.6) rating = 4;
-            else if (random < 0.9) rating = 3;
-            else if (random < 0.95) rating = 2;
-            else rating = 1;
-        }
-
-        // Random review text
-        const reviewText = reviewsTexts[Math.floor(Math.random() * reviewsTexts.length)];
-
-        // Create user
-        const user = new User({
-            username,
-            email,
-            password
-        });
-        await user.save();
-
-        // Create review
-        const review = new Review({
-            user: user._id,
-            rating,
-            reviewText
-        });
-        await review.save();
-    }
-
-    console.log('Successfully seeded 100 Indian users and their reviews!');
-    process.exit(0);
-  } catch (error) {
-    console.error('Error seeding:', error);
-    process.exit(1);
+  await mongoose.connect(process.env.MONGODB_URI);
+  const dbName = mongoose.connection.name;
+  if (!/(^test$|demo|sandbox)/i.test(dbName)) {
+    throw new Error(`Refusing to modify database "${dbName}"; use a test/demo database.`);
   }
-};
 
-seed100Reviews();
+  const reviews = await Review.find().sort({ createdAt: 1, _id: 1 });
+  if (reviews.length !== 102) {
+    throw new Error(`Expected exactly 102 demo reviews; found ${reviews.length}. No records changed.`);
+  }
+
+  const users = await User.find({ _id: { $in: reviews.map(review => review.user) } }).sort({ createdAt: 1, _id: 1 });
+  if (users.length !== 102 || FIRST_NAMES.length !== reviews.length) {
+    throw new Error(`Expected 102 reviewed demo users and names; found ${users.length} users. No records changed.`);
+  }
+
+  const now = new Date();
+  const userById = new Map(users.map(user => [String(user._id), user]));
+  const desiredUsernames = users.map((_, index) => `${FIRST_NAMES[index]}_${String(index + 1).padStart(3, '0')}`);
+  const usernameConflicts = await User.find({
+    username: { $in: desiredUsernames },
+    _id: { $nin: users.map(user => user._id) }
+  }).select('username').lean();
+  if (usernameConflicts.length) {
+    throw new Error('A generated demo username is already used by another account. No records changed.');
+  }
+
+  for (let index = 0; index < users.length; index += 1) {
+    const review = reviews[index];
+    const user = userById.get(String(review.user));
+    const username = desiredUsernames[index];
+    // Most samples fall within the last three months; the rest are deliberately older.
+    const daysAgo = index < 77
+      ? Math.round(index * 89 / 76)
+      : 120 + (index - 77) * 25;
+    const createdAt = new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000);
+
+    await User.collection.updateOne(
+      { _id: user._id },
+      { $set: { username, isDemo: true } }
+    );
+    await Review.collection.updateOne(
+      { _id: review._id },
+      {
+        $set: {
+          reviewText: SAMPLE_REVIEWS[index % SAMPLE_REVIEWS.length],
+          isDemo: true,
+          createdAt,
+          updatedAt: createdAt
+        }
+      }
+    );
+  }
+
+  console.log(`Refreshed ${reviews.length} fictional sample reviews in the isolated "${dbName}" database.`);
+}
+
+refreshDemoReviews()
+  .catch(error => {
+    console.error('Demo review refresh failed:', error.message);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await mongoose.disconnect();
+  });

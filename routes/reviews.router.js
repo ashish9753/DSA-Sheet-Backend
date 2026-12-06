@@ -29,6 +29,7 @@ router.post('/website', auth, async (req, res) => {
       // Update existing review
       reviewDoc.rating = rating;
       reviewDoc.reviewText = finalReview;
+      reviewDoc.isDemo = false;
       reviewDoc.updatedAt = Date.now();
       await reviewDoc.save();
     } else {
