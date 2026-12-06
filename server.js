@@ -39,7 +39,8 @@ app.set('trust proxy', 1);
 // (comma-separated) if needed.
 const DEFAULT_ALLOWED_ORIGINS = [
   'https://ashishdev.com',
-  'https://www.ashishdev.com'
+  'https://www.ashishdev.com',
+  'https://my-portfolio-zldv.onrender.com'
 ];
 const envOrigins = (process.env.ALLOWED_ORIGINS || '')
   .split(',')
