@@ -6,7 +6,7 @@ const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/User');
 const auth = require('../middleware/auth');
 
-const CLIENT_FALLBACK = '971496737518-r6ghl3vudfup2jlalm5d8pdq4ej904om.apps.googleusercontent.com';
+const CLIENT_FALLBACK = '233071344563-rh24parrptepf6qv8tfjj8mu4n06mc1m.apps.googleusercontent.com';
 
 const getGoogleClientId = () => process.env.GOOGLE_CLIENT_ID || CLIENT_FALLBACK;
 const googleClient = new OAuth2Client(getGoogleClientId());
